@@ -47,7 +47,17 @@ VS Code の Dev Containers 起動時に [`.devcontainer/setup-gui.sh`](.devconta
    ```
 
 3. 部室 LAN や有線/Wi-Fi 接続時の **Windows ファイアウォール**に注意してください。
-   - Windows の「設定 → ネットワークとインターネット → (接続中の Wi-Fi またはイーサネット)」で、ネットワーク プロファイルが「パブリック」になっていると外部マイコンからの受信 UDP パケットが遮断される場合があります。信頼できる部室ネットワークでは「プライベート」にするか、Windows Defender ファイアウォールで該当 UDP ポートの受信を許可してください。
+   - `.wslconfig` の `firewall=false` が無効にするのは **WSL2 (Hyper-V) 側のファイアウォール**だけで、Windows 本体の **Windows Defender ファイアウォール**は引き続き有効です。
+   - ROS からマイコンへの送信やその返信は通りやすい一方、**マイコン側から先に PC の固定 UDP ポート (`4001`, `4002`) へ送信してくる通信**は、許可ルールが無いと Windows 側でブロックされることがあります。
+   - **管理者権限の PowerShell** で、使用する UDP ポートの受信許可ルールを追加しておいてください：
+     - 部室のネットワーク プロファイルを「プライベート」に切り替えて許可する場合（推奨）：
+       ```powershell
+       New-NetFirewallRule -DisplayName "ROS2 MCU UDP" -Direction Inbound -Protocol UDP -LocalPort 4001,4002 -Action Allow -Profile Private
+       ```
+     - ネットワークが「パブリック」のまま使う場合（部室 LAN のサブネット等を `-RemoteAddress` で絞ると安全です）：
+       ```powershell
+       New-NetFirewallRule -DisplayName "ROS2 MCU UDP" -Direction Inbound -Protocol UDP -LocalPort 4001,4002 -RemoteAddress 192.168.1.0/24 -Action Allow -Profile Private,Public
+       ```
 
 ---
 
@@ -190,8 +200,8 @@ gz sim
 [`.devcontainer/.env`](.devcontainer/.env) を編集してポート番号を変更できます。
 
 ```dotenv
-MCU_UDP_PORT=50000
-ROS_UDP_PORT=50001
+MCU_UDP_PORT=4001
+ROS_UDP_PORT=4002
 ```
 
 変更後、VS Code で **Dev Containers: Rebuild Container** を実行するか、ターミナルから `bash .devcontainer/setup-gui.sh && docker compose -f .devcontainer/compose.yaml -f .devcontainer/compose.gui.yaml up -d` で再起動すると環境変数として反映されます。
@@ -217,18 +227,18 @@ docker compose -f .devcontainer/compose.yaml --profile debug run --rm netshoot
 # 待ち受け中の UDP ポート一覧を確認
 ss -ulpn
 
-# 指定ポートの UDP パケットをキャプチャ
-tcpdump -i any -nn -vv udp port 50000
+# 指定ポート (4001 / 4002) の UDP パケットをキャプチャ
+tcpdump -i any -nn -vv "udp and (port 4001 or port 4002)"
 
 # 1コマンドだけ直接実行して抜ける例
-docker compose -f .devcontainer/compose.yaml --profile debug run --rm netshoot tcpdump -i any -nn udp port 50000
+docker compose -f .devcontainer/compose.yaml --profile debug run --rm netshoot tcpdump -i any -nn "udp and (port 4001 or port 4002)"
 ```
 
 ROS コンテナ側でも最低限のネットワークコマンドが使えます：
 
 - `ip addr`, `ip route`, `ss -ulpn`
 - `ping <マイコンIP>`
-- `nc -u -l 50000` (UDP 受信テスト), `nc -u <IP> <PORT>` (UDP 送信テスト)
+- `nc -u -l 4001` (UDP 受信テスト), `nc -u <IP> 4002` (UDP 送信テスト)
 - `curl`, `dig`, `traceroute`
 
 ---
@@ -254,5 +264,5 @@ ROS コンテナ側でも最低限のネットワークコマンドが使えま�
   - ホスト側ターミナルで `xhost +local:` を実行してから、コンテナを起動（または `Reopen in Container`）し直してください。
 - **UDP パケットが Windows まで来ているのにコンテナで受け取れない**:
   - `docker info` を実行し、`Name:` が `docker-desktop` になっていないか確認してください（`docker-desktop` になっている場合は Docker Desktop の WSL Integration が ON のままです）。
-  - Windows のネットワーク プロファイルが「パブリック」になっていないか、Windows ファイアウォールでポートが遮断されていないか確認してください。
+  - Windows 側の Wireshark では見えるのに `netshoot` の `tcpdump` に届かない場合、Windows Defender ファイアウォールでブロックされている可能性が高いです。「Windows 側の設定」の `New-NetFirewallRule` で `4001,4002` が許可されているか、ネットワーク プロファイルが「パブリック」になっていないか確認してください。
   - プログラム側が存在しない IP に `bind` していないか確認し、`ss -ulpn` で該当ポートが待ち受け状態にあるか確認してください。

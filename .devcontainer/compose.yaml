@@ -22,8 +22,8 @@ services:
     # ※ やむを得ず Docker Desktop の bridge モードを使う場合の参考:
     #    上の network_mode: host をコメントアウトし、以下を有効化してください。
     # ports:
-    #   - "${MCU_UDP_PORT:-50000}:${MCU_UDP_PORT:-50000}/udp"
-    #   - "${ROS_UDP_PORT:-50001}:${ROS_UDP_PORT:-50001}/udp"
+    #   - "${MCU_UDP_PORT:-4001}:${MCU_UDP_PORT:-4001}/udp"
+    #   - "${ROS_UDP_PORT:-4002}:${ROS_UDP_PORT:-4002}/udp"
     # ------------------------------------------------------------
 
   # ネットワークデバッグ用コンテナ (普段は起動せずコマンドから起動)
