@@ -3,7 +3,7 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
-    container_name: ros2-cpp-dev
+    # 複数フォルダで複製しても名前が衝突しないよう container_name は固定しない
     # WSL2 (Mirrored + docker-ce) または Linux Desktop でホストと同一ネットワークを共有
     network_mode: host
     # Ogre2 (Gazebo / RViz2) や FastDDS の共有メモリ不足を防ぐため拡張
