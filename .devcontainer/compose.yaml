@@ -1,0 +1,42 @@
+services:
+  ros2:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: ros2-cpp-dev
+    # WSL2 (Mirrored + docker-ce) または Linux Desktop でホストと同一ネットワークを共有
+    network_mode: host
+    # Ogre2 (Gazebo / RViz2) や FastDDS の共有メモリ不足を防ぐため拡張
+    shm_size: "1gb"
+    # VS Code Dev Containers 待機用
+    command: sleep infinity
+    init: true
+    env_file:
+      - .env
+    volumes:
+      # ワークスペースをマウント
+      - ..:/workspaces/ros2-cpp-dev:cached
+    # ※ WSLg / Linux Desktop 向けの GPU・ディスプレイ設定は
+    #    setup-gui.sh が生成する compose.gui.yaml で自動的に追加されます。
+    # ------------------------------------------------------------
+    # ※ やむを得ず Docker Desktop の bridge モードを使う場合の参考:
+    #    上の network_mode: host をコメントアウトし、以下を有効化してください。
+    # ports:
+    #   - "${MCU_UDP_PORT:-50000}:${MCU_UDP_PORT:-50000}/udp"
+    #   - "${ROS_UDP_PORT:-50001}:${ROS_UDP_PORT:-50001}/udp"
+    # ------------------------------------------------------------
+
+  # ネットワークデバッグ用コンテナ (普段は起動せずコマンドから起動)
+  # 起動例:
+  #   docker compose -f .devcontainer/compose.yaml --profile debug run --rm netshoot
+  netshoot:
+    image: nicolaka/netshoot:latest
+    profiles:
+      - debug
+    # ros2 と同じホストネットワーク空間を共有してパケット監視・確認を行う
+    network_mode: host
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+    stdin_open: true
+    tty: true

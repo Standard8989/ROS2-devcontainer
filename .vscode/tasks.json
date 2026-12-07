@@ -1,0 +1,21 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "colcon build (with compile_commands.json)",
+      "type": "shell",
+      "command": "source /opt/ros/jazzy/setup.bash && cd \"${workspaceFolder}/ros2_ws\" && colcon build && python3 -c \"import glob, json, pathlib; data = []; [data.extend(json.loads(pathlib.Path(p).read_text())) for p in sorted(glob.glob('build/*/compile_commands.json'))]; pathlib.Path('build').mkdir(exist_ok=True); pathlib.Path('build/compile_commands.json').write_text(json.dumps(data, indent=2) + '\\n')\"",
+      "options": {
+        "shell": {
+          "executable": "/bin/bash",
+          "args": ["-c"]
+        }
+      },
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      },
+      "problemMatcher": "$gcc"
+    }
+  ]
+}

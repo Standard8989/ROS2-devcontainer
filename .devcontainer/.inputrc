@@ -1,0 +1,42 @@
+# ============================================================
+# GNU Readline (bash) 設定
+# ============================================================
+
+# システム既定の設定を引き継ぐ
+$include /etc/inputrc
+
+# 補完時の大文字・小文字とハイフン/アンダースコアを区別しない
+set completion-ignore-case on
+set completion-map-case on
+
+# Tab 1回で補完候補一覧を表示する
+set show-all-if-ambiguous on
+set show-all-if-unmodified on
+
+# 補完候補の視認性向上 (色分け・共通プレフィックス強調・種別記号・リンク先 / 付与)
+set colored-stats on
+set colored-completion-prefix on
+set visible-stats on
+set mark-symlinked-directories on
+
+# 補完候補の確認上限とページャ設定
+set completion-query-items 200
+set page-completions off
+
+# ビープ音・画面点滅を無効化
+set bell-style none
+
+# 複数行ペースト時の自動実行を防止
+set enable-bracketed-paste on
+
+# 入力途中の文字に一致するコマンド履歴を ↑ / ↓ キーで検索
+"\e[A": history-search-backward
+"\e[B": history-search-forward
+"\eOA": history-search-backward
+"\eOB": history-search-forward
+
+# Ctrl + ← / → で単語単位移動
+"\e[1;5C": forward-word
+"\e[1;5D": backward-word
+"\e[5C": forward-word
+"\e[5D": backward-word
