@@ -10,10 +10,12 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     gdb \
     git \
     sudo \
+    libeigen3-dev \
     python3-colcon-common-extensions \
     ros-jazzy-demo-nodes-cpp \
     ros-jazzy-rqt-graph \
     ros-jazzy-ros-gz \
+    ros-jazzy-eigen3-cmake-module \
     iproute2 \
     iputils-ping \
     netcat-openbsd \

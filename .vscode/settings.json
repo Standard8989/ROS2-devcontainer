@@ -4,7 +4,8 @@
   "C_Cpp.default.includePath": [
     "${workspaceFolder}/ros2_ws/src/**",
     "/opt/ros/jazzy/include/**",
-    "${workspaceFolder}/ros2_ws/install/**"
+    "${workspaceFolder}/ros2_ws/install/**",
+    "/usr/include/eigen3"
   ],
   "C_Cpp.default.compileCommands": "${workspaceFolder}/ros2_ws/build/compile_commands.json",
   "C_Cpp.formatting": "clangFormat",

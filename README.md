@@ -250,6 +250,9 @@ ROS コンテナ側でも最低限のネットワークコマンドが使えま�
 - **C++ IntelliSense 精度向上 (`compile_commands.json`)**:
   - コンテナ内の `~/.colcon/defaults.yaml` により、`colcon build` 実行時に自動で `-DCMAKE_EXPORT_COMPILE_COMMANDS=ON` が付与されます。
   - VS Code で `Ctrl+Shift+B`（ビルドタスク `colcon build (with compile_commands.json)`）を実行すると、`ros2_ws` のビルドと合わせて `ros2_ws/build/compile_commands.json` が自動統合され、C/C++ 拡張機能の補完・定義ジャンプが有効になります。
+- **Eigen3 (`libeigen3-dev` / `ros-jazzy-eigen3-cmake-module`)**:
+  - コンテナ内に Eigen3 を同梱済みで、`#include <Eigen/Dense>` の補完パスも設定済みです。
+  - `CMakeLists.txt` では `find_package(eigen3_cmake_module REQUIRED)` と `find_package(Eigen3 REQUIRED)` のあと `target_link_libraries(ターゲット名 Eigen3::Eigen)`（または `ament_target_dependencies` に `Eigen3`）でリンクできます。
 
 ---
 
