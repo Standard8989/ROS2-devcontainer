@@ -271,3 +271,6 @@ ROS コンテナ側でも最低限のネットワークコマンドが使えま�
   - `docker info` を実行し、`Name:` が `docker-desktop` になっていないか確認してください（`docker-desktop` になっている場合は Docker Desktop の WSL Integration が ON のままです）。
   - Windows 側の Wireshark では見えるのに `netshoot` の `tcpdump` に届かない場合、Windows Defender ファイアウォールでブロックされている可能性が高いです。「Windows 側の設定」の `New-NetFirewallRule` で `4001,4002` が許可されているか、ネットワーク プロファイルが「パブリック」になっていないか確認してください。
   - プログラム側が存在しない IP に `bind` していないか確認し、`ss -ulpn` で該当ポートが待ち受け状態にあるか確認してください。
+- **`ros2 topic list` 等がフリーズする（WSL2 Mirrored）**:
+  - WSL2 Mirrored 環境の `loopback0` (`127.0.0.1`) で発生する TCP タイムアウトへの自動対策（[`.devcontainer/ros2cli_wsl_fix.py`](.devcontainer/ros2cli_wsl_fix.py)）をコンテナ内に組み込み済みです。古いコンテナを使っている場合は **Dev Containers: Rebuild Container** を実行してください。
+  - もしコンテナ外（WSL ホスト側）でも同様の `127.0.0.1` タイムアウトが出る場合は、`--no-daemon` を付けるか、`sudo ip route replace local 127.0.0.1/32 dev lo table 127` で解消できます。

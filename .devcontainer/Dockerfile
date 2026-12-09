@@ -63,6 +63,10 @@ COPY --chown=ubuntu:ubuntu --chmod=0644 .inputrc /home/ubuntu/.inputrc
 RUN install -d -o ubuntu -g ubuntu /home/ubuntu/.colcon
 COPY --chown=ubuntu:ubuntu --chmod=0644 colcon-defaults.yaml /home/ubuntu/.colcon/defaults.yaml
 
+# WSL2 Mirrored 環境の loopback0 による ros2cli デーモン接続ハング対策
+COPY --chmod=0644 ros2cli_wsl_fix.py /usr/local/lib/python3.12/dist-packages/ros2cli_wsl_fix.py
+RUN printf '\ntry:\n    import ros2cli_wsl_fix\nexcept Exception:\n    pass\n' >> /usr/lib/python3.12/sitecustomize.py
+
 # 共通既定環境変数 (WSLg / Linux 固有の GPU・ディスプレイ設定は compose.gui.yaml 側で付与)
 ENV QT_X11_NO_MITSHM=1 \
     QT_QPA_PLATFORM=xcb \
