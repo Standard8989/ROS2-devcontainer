@@ -253,6 +253,8 @@ ROS コンテナ側でも最低限のネットワークコマンドが使えま�
 - **Eigen3 (`libeigen3-dev` / `ros-jazzy-eigen3-cmake-module`)**:
   - コンテナ内に Eigen3 を同梱済みで、`#include <Eigen/Dense>` の補完パスも設定済みです。
   - `CMakeLists.txt` では `find_package(eigen3_cmake_module REQUIRED)` と `find_package(Eigen3 REQUIRED)` のあと `target_link_libraries(ターゲット名 Eigen3::Eigen)`（または `ament_target_dependencies` に `Eigen3`）でリンクできます。
+- **SICK LiDAR ドライバ (`ros-jazzy-sick-scan-xd`)**:
+  - コンテナ内に `sick_scan_xd` を同梱済みです。`network_mode: host` 構成のため、実機 LiDAR との通信にもそのまま利用できます。
 
 ---
 

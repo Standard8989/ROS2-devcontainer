@@ -16,6 +16,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     ros-jazzy-rqt-graph \
     ros-jazzy-ros-gz \
     ros-jazzy-eigen3-cmake-module \
+    ros-jazzy-sick-scan-xd \
     iproute2 \
     iputils-ping \
     netcat-openbsd \
