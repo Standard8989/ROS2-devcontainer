@@ -67,6 +67,10 @@ COPY --chown=ubuntu:ubuntu --chmod=0644 colcon-defaults.yaml /home/ubuntu/.colco
 COPY --chmod=0644 ros2cli_wsl_fix.py /usr/local/lib/python3.12/dist-packages/ros2cli_wsl_fix.py
 RUN printf '\ntry:\n    import ros2cli_wsl_fix\nexcept Exception:\n    pass\n' >> /usr/lib/python3.12/sitecustomize.py
 
+# WSL2 Mirrored 環境用の FastDDS プロファイル (127.0.0.1 を除外し lo の 10.255.255.254 + SHM を使用)
+RUN install -d -o root -g root /etc/ros2
+COPY --chmod=0644 fastdds_wsl_mirrored.xml /etc/ros2/fastdds_wsl_mirrored.xml
+
 # 共通既定環境変数 (WSLg / Linux 固有の GPU・ディスプレイ設定は compose.gui.yaml 側で付与)
 ENV QT_X11_NO_MITSHM=1 \
     QT_QPA_PLATFORM=xcb \

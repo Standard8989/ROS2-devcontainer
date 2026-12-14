@@ -255,6 +255,11 @@ ROS コンテナ側でも最低限のネットワークコマンドが使えま�
   - `CMakeLists.txt` では `find_package(eigen3_cmake_module REQUIRED)` と `find_package(Eigen3 REQUIRED)` のあと `target_link_libraries(ターゲット名 Eigen3::Eigen)`（または `ament_target_dependencies` に `Eigen3`）でリンクできます。
 - **SICK LiDAR ドライバ (`ros-jazzy-sick-scan-xd`)**:
   - コンテナ内に `sick_scan_xd` を同梱済みです。`network_mode: host` 構成のため、実機 LiDAR との通信にもそのまま利用できます。
+  - SICK TiM 5xx の初期設定が Cola-A (ASCII) の場合、既定の `use_binary_protocol=true` (Cola-B) からの自動切替時に `sick_generic_caller` がクラッシュ (`exit code -11`) することがあります。安定起動しない場合は `use_binary_protocol:=false` を指定して起動してください（または SOPAS ET で LiDAR 側を Cola-B にして保存）。
+    ```bash
+    ros2 launch sick_scan_xd sick_tim_5xx.launch.py hostname:=192.168.21.2 use_binary_protocol:=false
+    ```
+  - RViz2 で点群を表示するときは、`Global Options` → `Fixed Frame` を **`map`** または **`cloud`** にし、`Add` → `By topic` から **`/cloud`** (`PointCloud2`) や **`/scan`** (`LaserScan`) を追加してください。
 
 ---
 
@@ -267,10 +272,16 @@ ROS コンテナ側でも最低限のネットワークコマンドが使えま�
   - **Linux Desktop の場合**: ホストに `/dev/dri` が存在するか確認してください（NVIDIA GPU 利用時は `nvidia-container-toolkit` の導入と Docker の再起動が必要です）。
 - **Linux Desktop で GUI アプリが `Can't open display` になる**:
   - ホスト側ターミナルで `xhost +local:` を実行してから、コンテナを起動（または `Reopen in Container`）し直してください。
-- **UDP パケットが Windows まで来ているのにコンテナで受け取れない**:
-  - `docker info` を実行し、`Name:` が `docker-desktop` になっていないか確認してください（`docker-desktop` になっている場合は Docker Desktop の WSL Integration が ON のままです）。
+- **UDP パケットが Windows まで来ているのにコンテナで受け取れない / `docker compose` で権限エラーが出る**:
+  - `docker info --format '{{.Name}}'` を実行し、`docker-desktop` になっていないか確認してください。Docker Desktop の WSL Integration を OFF にしたあとも `/usr/local/lib/docker/cli-plugins` に古いシンボリックリンクが残って権限エラーが出る場合は、以下を実行してからリビルドしてください：
+    ```bash
+    sudo systemctl restart docker.socket docker.service
+    sudo find /usr/local/lib/docker/cli-plugins -type l -lname '/mnt/wsl/docker-desktop/*' -delete
+    docker info --format '{{.Name}}'
+    ```
   - Windows 側の Wireshark では見えるのに `netshoot` の `tcpdump` に届かない場合、Windows Defender ファイアウォールでブロックされている可能性が高いです。「Windows 側の設定」の `New-NetFirewallRule` で `4001,4002` が許可されているか、ネットワーク プロファイルが「パブリック」になっていないか確認してください。
   - プログラム側が存在しない IP に `bind` していないか確認し、`ss -ulpn` で該当ポートが待ち受け状態にあるか確認してください。
-- **`ros2 topic list` 等がフリーズする（WSL2 Mirrored）**:
-  - WSL2 Mirrored 環境の `loopback0` (`127.0.0.1`) で発生する TCP タイムアウトへの自動対策（[`.devcontainer/ros2cli_wsl_fix.py`](.devcontainer/ros2cli_wsl_fix.py)）をコンテナ内に組み込み済みです。古いコンテナを使っている場合は **Dev Containers: Rebuild Container** を実行してください。
+- **ノード一覧やトピック・RViz2 から別ターミナルのノードが見えない / `ros2 topic list` 等がフリーズする（WSL2 Mirrored）**:
+  - WSL2 Mirrored では `127.0.0.1` (`loopback0`) のルーティング仕様により、`ros2cli` デーモン接続のフリーズや `LOCALHOST` 範囲での FastDDS ディスカバリ失敗が起きることがあります。
+  - コンテナ内には自動対策として [`.devcontainer/ros2cli_wsl_fix.py`](.devcontainer/ros2cli_wsl_fix.py) と [`.devcontainer/fastdds_wsl_mirrored.xml`](.devcontainer/fastdds_wsl_mirrored.xml)（`127.0.0.1` を除外し `lo` 上の `10.255.255.254` + SHM のみを使用、外部 LAN へは漏れません）を組み込み済みです。古いコンテナを使っている場合は **Dev Containers: Rebuild Container** を実行してください。
   - もしコンテナ外（WSL ホスト側）でも同様の `127.0.0.1` タイムアウトが出る場合は、`--no-daemon` を付けるか、`sudo ip route replace local 127.0.0.1/32 dev lo table 127` で解消できます。

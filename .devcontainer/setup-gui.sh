@@ -28,6 +28,10 @@ if [ -e /dev/dxg ] && [ -d /mnt/wslg ]; then
     echo "      - 'GALLIUM_DRIVER=d3d12'"
     echo "      - 'LIBVA_DRIVER_NAME=d3d12'"
     echo "      - 'LD_LIBRARY_PATH=/usr/lib/wsl/lib'"
+    if ip -4 addr show dev lo 2>/dev/null | grep -q '10\.255\.255\.254'; then
+      echo "      - 'FASTRTPS_DEFAULT_PROFILES_FILE=/etc/ros2/fastdds_wsl_mirrored.xml'"
+      echo "      - 'ROS_AUTOMATIC_DISCOVERY_RANGE=SUBNET'"
+    fi
   } > "$OUT_FILE"
   exit 0
 fi
