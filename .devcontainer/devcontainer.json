@@ -18,7 +18,9 @@
         "ms-vscode.cpptools",
         "ms-vscode.cpptools-themes",
         "ms-vscode.cmake-tools",
-        "vmsynkov.colonize"
+        "vmsynkov.colonize",
+        "redhat.vscode-xml",
+        "yzhang.markdown-all-in-one"
       ],
       "settings": {
         "terminal.integrated.defaultProfile.linux": "bash",

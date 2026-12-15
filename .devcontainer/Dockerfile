@@ -11,6 +11,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     git \
     sudo \
     libeigen3-dev \
+    libasio-dev \
     python3-colcon-common-extensions \
     ros-jazzy-demo-nodes-cpp \
     ros-jazzy-rqt-graph \
